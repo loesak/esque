@@ -74,7 +74,7 @@ class MigrationFileLoaderTest {
   fun calculateChecksum_bodyChanged_differentChecksum() {
     assertThat(MigrationFileLoader.calculateChecksum(contents(req(body = """{"replicas":1}"""))))
         .isNotEqualTo(
-            MigrationFileLoader.calculateChecksum(contents(req(body = """{"replicas":2}""")))
+            MigrationFileLoader.calculateChecksum(contents(req(body = """{"replicas":2}"""))),
         )
   }
 

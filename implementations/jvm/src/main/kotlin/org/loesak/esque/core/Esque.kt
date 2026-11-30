@@ -92,7 +92,7 @@ constructor(
     val companion =
         files.firstOrNull { it.metadata.filename == record.filename }
             ?: error(
-                "could not find migration file matching migration history record by filename [${record.filename}]"
+                "could not find migration file matching migration history record by filename [${record.filename}]",
             )
 
     check(
@@ -100,7 +100,7 @@ constructor(
             record.version == companion.metadata.version &&
             record.description == companion.metadata.description &&
             record.checksum == companion.metadata.checksum &&
-            record.migrationKey == configuration.migrationKey
+            record.migrationKey == configuration.migrationKey,
     ) {
       "could not verify integrity of migration history record for filename [${record.filename}]. did you refactor your migration scripts after a previous execution?"
     }
@@ -145,7 +145,7 @@ constructor(
                       installedBy = configuration.migrationUser,
                       installedOn = end,
                       executionTime = duration,
-                  )
+                  ),
               )
             }
           } else {

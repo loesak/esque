@@ -31,7 +31,7 @@ internal class MigrationTemplateResolver(private val properties: Map<String, Str
   }
 
   fun resolve(
-      definition: MigrationFile.MigrationFileRequestDefinition
+      definition: MigrationFile.MigrationFileRequestDefinition,
   ): MigrationFile.MigrationFileRequestDefinition =
       // method is intentionally not substituted
       definition.copy(
@@ -43,7 +43,7 @@ internal class MigrationTemplateResolver(private val properties: Map<String, Str
 
   // called by MigrationFileLoader during load() to resolve all requests before checksum computation
   fun resolveContents(
-      contents: MigrationFile.MigrationFileContents
+      contents: MigrationFile.MigrationFileContents,
   ): MigrationFile.MigrationFileContents =
       contents.copy(requests = contents.requests.map { resolve(it) })
 
@@ -52,7 +52,7 @@ internal class MigrationTemplateResolver(private val properties: Map<String, Str
         val key = match.groupValues[1]
         properties[key]
             ?: throw IllegalStateException(
-                "unresolved template variable '#{$key}' — was validate() called?"
+                "unresolved template variable '#{$key}' — was validate() called?",
             )
       }
 
