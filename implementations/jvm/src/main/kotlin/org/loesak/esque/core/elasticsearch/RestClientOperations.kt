@@ -64,8 +64,8 @@ internal class RestClientOperations(
           InputStreamEntity(
               checkNotNull(
                   javaClass.classLoader.getResourceAsStream(
-                      MIGRATION_DOCUMENT_INDEX_DEFINITION_FILE_PATH
-                  )
+                      MIGRATION_DOCUMENT_INDEX_DEFINITION_FILE_PATH,
+                  ),
               ),
               ContentType.APPLICATION_JSON,
           )
@@ -135,7 +135,7 @@ internal class RestClientOperations(
           Request(
               HTTP_METHOD_DELETE,
               "$MIGRATION_DOCUMENT_INDEX/_doc/$MIGRATION_LOCK_DOCUMENT_ID_PREFIX:$migrationKey",
-          )
+          ),
       )
       log.info { "Lock document for key [$migrationKey] deleted" }
     } catch (e: Exception) {
@@ -181,7 +181,7 @@ internal class RestClientOperations(
 
       val request = Request(HTTP_METHOD_GET, "$MIGRATION_DOCUMENT_INDEX/_search")
       request.setJsonEntity(
-          FIND_ONE_BY_KEY_AND_FILENAME_QUERY.format(this.migrationKey, file.metadata.filename)
+          FIND_ONE_BY_KEY_AND_FILENAME_QUERY.format(this.migrationKey, file.metadata.filename),
       )
 
       val response = sendRequest(request)
@@ -197,7 +197,7 @@ internal class RestClientOperations(
       when {
         records.size > 1 ->
             throw IllegalStateException(
-                "found more than one migration record for migration file named [${file.metadata.filename}] and migration key [$migrationKey]"
+                "found more than one migration record for migration file named [${file.metadata.filename}] and migration key [$migrationKey]",
             )
         records.size == 1 -> {
           log.info {

@@ -120,7 +120,7 @@ class RestClientOperationsIT : AbstractElasticsearchIT() {
             "user",
             now,
             10L,
-        )
+        ),
     )
     operations.createMigrationRecord(
         MigrationRecord(
@@ -133,7 +133,7 @@ class RestClientOperationsIT : AbstractElasticsearchIT() {
             "user",
             now,
             20L,
-        )
+        ),
     )
     operations.createMigrationRecord(
         MigrationRecord(
@@ -146,7 +146,7 @@ class RestClientOperationsIT : AbstractElasticsearchIT() {
             "user",
             now,
             30L,
-        )
+        ),
     )
 
     val records = operations.getMigrationRecords()
@@ -183,7 +183,7 @@ class RestClientOperationsIT : AbstractElasticsearchIT() {
             "user",
             now,
             50L,
-        )
+        ),
     )
 
     val file =
@@ -218,7 +218,7 @@ class RestClientOperationsIT : AbstractElasticsearchIT() {
             "PUT",
             "/test-param-index",
             "application/json; charset=utf-8",
-        )
+        ),
     )
 
     val definition =
