@@ -36,7 +36,7 @@ esque/
 │   │   ├── settings.gradle.kts      # rootProject.name = "esque"
 │   │   ├── gradle/
 │   │   │   ├── libs.versions.toml   # Gradle version catalog
-│   │   │   └── wrapper/             # Gradle wrapper (9.8.2)
+│   │   │   └── wrapper/             # Gradle wrapper (version in gradle-wrapper.properties)
 │   │   ├── gradlew / gradlew.bat    # Gradle wrapper scripts
 │   │   ├── gradle.properties        # Gradle daemon/cache/parallel settings
 │   │   ├── detekt.yml               # Detekt rule configuration
@@ -358,7 +358,7 @@ Uses ES `op_type=create` for cross-process atomicity. The JVM also wraps this wi
 - **Kotlin data classes**: All immutable domain models
 - **Jackson**: JSON and YAML serialization via `jackson-bom`; `@JsonTypeInfo` / `@JsonTypeName` for type-wrapped ES documents; `jackson-module-kotlin` for data class deserialization
 - **kotlin-logging**: `val log = KotlinLogging.logger {}` at top level
-- **Clikt 5.1.0**: CLI parsing (`--es-url`, `--migrations-dir`, `--migration-key`, `--migration-user`, `--lock-timeout-minutes`, `--property` repeatable)
+- **Clikt** (version in `libs.versions.toml`): CLI parsing (`--es-url`, `--migrations-dir`, `--migration-key`, `--migration-user`, `--lock-timeout-minutes`, `--property` repeatable)
 
 ## Python Code Conventions
 
