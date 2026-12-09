@@ -10,7 +10,7 @@ Specs live in `.claude/superpowers/specs/` named `YYYY-MM-DD-<topic>-design.md`.
 
 - **License:** Apache 2.0
 - **Implementations:** JVM (Kotlin 2.4.21, Java 21) · Python 3.14 · TypeScript 7.x (Node 22.12+)
-- **Target:** Elasticsearch 9+ (ES 9.4.x REST API)
+- **Target:** Elasticsearch 9+ (tests run against 9.5.7: `ES_IMAGE` in `tests/conftest.py` and `AbstractElasticsearchIT.kt`; not tracked by Dependabot, bump manually)
 - **JVM published to:** Maven Central as `org.loesak.esque:esque`
 - **Python published to:** PyPI as `esque-py`
 - **TypeScript published to:** npm as `esque-ts`

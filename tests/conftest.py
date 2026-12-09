@@ -4,7 +4,7 @@ import httpx
 import pytest
 from testcontainers.elasticsearch import ElasticSearchContainer
 
-ES_IMAGE = "docker.elastic.co/elasticsearch/elasticsearch:9.3.0"
+ES_IMAGE = "docker.elastic.co/elasticsearch/elasticsearch:9.5.7"
 
 
 @pytest.fixture(scope="session")
