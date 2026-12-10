@@ -1,48 +1,24 @@
-FROM ubuntu:noble
+FROM ubuntu:latest
 
-ARG JAVA_VERSION=21.0.5-zulu
-ARG KOTLIN_VERSION=2.4.0
+ARG USERNAME=dev
+ARG USER_UID=1000
+ARG USER_GID=1000
+ARG USER_HOME=/home/dev
 
-SHELL ["/bin/bash", "-c"]
+ENV DEBIAN_FRONTEND=noninteractive
 
-# install prerequisists
-RUN DEBIAN_FRONTEND=noninteractive \
-    && apt-get update \
-    && apt install -y \
-      curl git zip unzip gnupg
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl git gnupg jq less openssh-client procps sudo unzip zip \
+    && rm -rf /var/lib/apt/lists/*
 
-ARG USER=ubuntu
-ARG HOME="/home/${USER}"
-USER ${USER}
+# uv manages Python itself (UV_PYTHON in devcontainer.json pins 3.14 to match CI).
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
-# install java things
-RUN curl -s "https://get.sdkman.io" | bash \
-    && source ${HOME}/.sdkman/bin/sdkman-init.sh \
-    && sdk install java ${JAVA_VERSION} \
-    && sdk install kotlin ${KOTLIN_VERSION}
-
-# install python things
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# install node things
-ARG NODE_VERSION=24
-RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.5/install.sh | bash \
-    && source ${HOME}/.nvm/nvm.sh \
-    && nvm install ${NODE_VERSION} \
-    && nvm alias default ${NODE_VERSION}
-
-# install github cli
-RUN DEBIAN_FRONTEND=noninteractive \
-    && (type -p wget >/dev/null || (apt update && apt install wget -y)) \
-	&& mkdir -p -m 755 /etc/apt/keyrings out=$(mktemp)  \
-    && wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg \
-	&& cat $out | tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
-	&& chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
-	&& mkdir -p -m 755 /etc/apt/sources.list.d \
-	&& "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
-	&& apt update \
-	&& apt install gh -y
-
-# install claude code
-ENV PATH="${HOME}/.local/bin:${PATH}"
-RUN curl -fsSL https://claude.ai/install.sh | bash
+# The container user mirrors the host user (name, uid, home path) so that
+# ~/.claude (sessions, memory, plugin cache with absolute paths) works unchanged.
+RUN if id -u ubuntu >/dev/null 2>&1; then userdel -r ubuntu; fi \
+    && groupadd --gid "$USER_GID" "$USERNAME" \
+    && mkdir -p "$(dirname "$USER_HOME")" \
+    && useradd --uid "$USER_UID" --gid "$USER_GID" --create-home --home-dir "$USER_HOME" --shell /bin/bash "$USERNAME" \
+    && echo "$USERNAME ALL=(root) NOPASSWD:ALL" > "/etc/sudoers.d/$USERNAME" \
+    && chmod 0440 "/etc/sudoers.d/$USERNAME"

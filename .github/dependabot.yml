@@ -45,3 +45,13 @@ updates:
       github-actions:
         applies-to: version-updates
         patterns: ["*"]
+
+  # Dev container features and devcontainer-lock.json (feature digests).
+  - package-ecosystem: devcontainers
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      devcontainers:
+        applies-to: version-updates
+        patterns: ["*"]
