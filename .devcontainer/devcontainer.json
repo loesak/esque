@@ -16,11 +16,13 @@
   "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
   "workspaceFolder": "${localWorkspaceFolder}",
 
-  "initializeCommand": "mkdir -p \"$HOME/.claude\" \"$HOME/.config/gh\" && touch \"$HOME/.claude.json\"",
+  "initializeCommand": "mkdir -p \"$HOME/.claude\" \"$HOME/.config/gh\" && touch \"$HOME/.claude.json\" \"$HOME/.gitconfig\"",
   "mounts": [
     "source=${localEnv:HOME}/.claude,target=${localEnv:HOME}/.claude,type=bind",
     "source=${localEnv:HOME}/.claude.json,target=${localEnv:HOME}/.claude.json,type=bind",
-    "source=${localEnv:HOME}/.config/gh,target=${localEnv:HOME}/.config/gh,type=bind"
+    "source=${localEnv:HOME}/.config/gh,target=${localEnv:HOME}/.config/gh,type=bind",
+    // Host git identity/settings, included by the image's ~/.gitconfig (see Dockerfile).
+    "source=${localEnv:HOME}/.gitconfig,target=${localEnv:HOME}/.gitconfig-host,type=bind,readonly"
   ],
 
   // Python version uv uses for both uv projects, matching CI. The repo is shared

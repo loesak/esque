@@ -33,5 +33,9 @@ RUN curl -fsSL https://claude.ai/install.sh | bash
 # ~/.config/gh bind mount, and tools that write ~/.config/* (e.g. Zed's remote
 # server) fail with permission denied.
 RUN mkdir -p "${USER_HOME}/.config"
+# Git identity and settings come from the host's ~/.gitconfig, mounted read-only
+# at ~/.gitconfig-host. Included first, so container-only settings written later
+# (gh auth setup-git's credential helper) override it without touching the host file.
+RUN printf '[include]\n\tpath = ~/.gitconfig-host\n' > "${USER_HOME}/.gitconfig"
 # Features install as root.
 USER root
