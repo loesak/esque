@@ -6,6 +6,7 @@ build/
 
 # Python
 .venv/
+.venv-devcontainer/
 __pycache__/
 *.pyc
 *.pyo

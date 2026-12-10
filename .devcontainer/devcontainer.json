@@ -1,10 +1,55 @@
 {
   "name": "esque",
-  "dockerComposeFile": "docker-compose.yml",
-  "service": "devenv",
-  "workspaceFolder": "/workspaces/esque",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "args": {
+      "USERNAME": "${localEnv:USER}",
+      "USER_HOME": "${localEnv:HOME}"
+    }
+  },
+  "remoteUser": "${localEnv:USER}",
+  "containerUser": "${localEnv:USER}",
+  "updateRemoteUserUID": true,
 
-  "postAttachCommand": {
-    "gradle-build": "./gradlew build"
-  }
+  // Mount the repo at the same absolute path as on the host so Claude Code's
+  // per-project session/memory directory (keyed by path) is shared.
+  "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
+  "workspaceFolder": "${localWorkspaceFolder}",
+
+  "initializeCommand": "mkdir -p \"$HOME/.claude\" \"$HOME/.config/gh\" && touch \"$HOME/.claude.json\" \"$HOME/.gitconfig\"",
+  "mounts": [
+    "source=${localEnv:HOME}/.claude,target=${localEnv:HOME}/.claude,type=bind",
+    "source=${localEnv:HOME}/.claude.json,target=${localEnv:HOME}/.claude.json,type=bind",
+    "source=${localEnv:HOME}/.config/gh,target=${localEnv:HOME}/.config/gh,type=bind",
+    // Host git identity/settings, included by the image's ~/.gitconfig (see Dockerfile).
+    "source=${localEnv:HOME}/.gitconfig,target=${localEnv:HOME}/.gitconfig-host,type=bind,readonly"
+  ],
+
+  // Python version uv uses for both uv projects, matching CI. The repo is shared
+  // with the host, so the container keeps its own venvs (resolved per project)
+  // instead of reusing host .venv dirs whose interpreter paths don't exist here,
+  // and uses only uv-managed Pythons (the image's python3.14-minimal lacks stdlib modules).
+  "containerEnv": {
+    "UV_PYTHON": "3.14",
+    "UV_PYTHON_PREFERENCE": "only-managed",
+    "UV_PROJECT_ENVIRONMENT": ".venv-devcontainer"
+  },
+
+  // Java and Node match CI (ci.yml: zulu 21, node 24). Docker-in-docker runs the
+  // testcontainers-based JVM integration tests and the compatibility harness.
+  // Claude Code is installed in the Dockerfile (see there for why).
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": { "version": "21", "jdkDistro": "zulu" },
+    "ghcr.io/devcontainers/features/node:1": { "version": "24" },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+  },
+
+  "postCreateCommand": {
+    "jvm": "cd implementations/jvm && ./gradlew assemble",
+    "python": "uv python install 3.14 && uv sync --project implementations/python && uv sync --project tests",
+    "typescript": "npm ci --prefix implementations/typescript"
+  },
+  // Every start, so a gh login made on the host after the build is picked up by git.
+  "postStartCommand": "gh auth setup-git >/dev/null 2>&1 || echo 'gh is not logged in on the host (run gh auth login there); git push will not use gh'"
 }
