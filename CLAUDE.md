@@ -29,7 +29,7 @@ esque/
 │   ├── version_typescript.sh        # SemVer version for TypeScript (X.Y.Z or X.Y.Z-dev.N)
 │   └── workflows/
 │       └── ci.yml                   # lint + build + publish + compatibility-tests
-├── .devcontainer/                   # Dev container (features: Zulu JDK 21, Node 24, uv/Python 3.14, gh, docker-in-docker)
+├── .devcontainer/                   # Dev container (features: Zulu JDK 21, Node 24, uv/Python 3.14, gh, docker-in-docker); start.sh starts it via the official CLI
 ├── implementations/
 │   ├── jvm/                         # JVM/Kotlin implementation
 │   │   ├── build.gradle.kts         # Single-project Gradle build (merged root + core)
@@ -124,6 +124,8 @@ esque/
 ### Dev container
 
 `.devcontainer/` provides all of the above at CI's versions (Zulu JDK 21, Node 24, uv with Python 3.14), plus the GitHub CLI, Claude Code, and docker-in-docker so testcontainers works inside it. Develop in it; the host may not have a JDK.
+
+**Start with the official CLI, attach with the editor.** On the host, run `.devcontainer/start.sh`: it starts the esque devcontainer with `@devcontainers/cli`, the spec's reference implementation. It labels the container with a fingerprint of `.devcontainer/` and reuses it while that matches, so day-to-day starts are fast and keep caches. It recreates the container when `.devcontainer/` changed (edits, Dependabot lock updates, branch switches). `--rebuild` forces a new container; `--no-cache` also rebuilds every image layer. Then open the project in the container from the editor: Zed's "Open in Container" attaches to the running container. Zed's built-in implementation builds only when no container exists, can't be pointed at the CLI, and doesn't fully follow the spec (it ignores feature `installsAfter` ordering), so don't rely on it to build.
 
 - The container user mirrors the host user (name, uid, home) and the repo is mounted at its host path, so Claude Code sessions and memory (keyed by project path) are shared with the host.
 - `~/.claude`, `~/.claude.json` and `~/.config/gh` are bind-mounted from the host; `postStartCommand` runs `gh auth setup-git` so `git push` uses the host's gh login. The host `~/.gitconfig` is mounted read-only at `~/.gitconfig-host` and included first by the image's own `~/.gitconfig`, so git identity comes from the host while container-only settings (the gh credential helper) stay in the container.
