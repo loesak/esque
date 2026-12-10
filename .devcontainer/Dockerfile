@@ -22,3 +22,16 @@ RUN if id -u ubuntu >/dev/null 2>&1; then userdel -r ubuntu; fi \
     && useradd --uid "$USER_UID" --gid "$USER_GID" --create-home --home-dir "$USER_HOME" --shell /bin/bash "$USERNAME" \
     && echo "$USERNAME ALL=(root) NOPASSWD:ALL" > "/etc/sudoers.d/$USERNAME" \
     && chmod 0440 "/etc/sudoers.d/$USERNAME"
+
+# Claude Code via the native installer (no Node dependency). Not the devcontainer
+# feature: it needs Node, and builders that ignore installsAfter (e.g. Zed) run it
+# before the Node feature, so it fails.
+USER ${USERNAME}
+ENV PATH="${USER_HOME}/.local/bin:${PATH}"
+RUN curl -fsSL https://claude.ai/install.sh | bash
+# Create ~/.config as the user; otherwise Docker creates it as root to hold the
+# ~/.config/gh bind mount, and tools that write ~/.config/* (e.g. Zed's remote
+# server) fail with permission denied.
+RUN mkdir -p "${USER_HOME}/.config"
+# Features install as root.
+USER root

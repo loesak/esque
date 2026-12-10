@@ -35,12 +35,12 @@
 
   // Java and Node match CI (ci.yml: zulu 21, node 24). Docker-in-docker runs the
   // testcontainers-based JVM integration tests and the compatibility harness.
+  // Claude Code is installed in the Dockerfile (see there for why).
   "features": {
     "ghcr.io/devcontainers/features/java:1": { "version": "21", "jdkDistro": "zulu" },
     "ghcr.io/devcontainers/features/node:1": { "version": "24" },
     "ghcr.io/devcontainers/features/github-cli:1": {},
-    "ghcr.io/devcontainers/features/docker-in-docker:4": {},
-    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
   },
 
   "postCreateCommand": {
