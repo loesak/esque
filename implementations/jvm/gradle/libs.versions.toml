@@ -1,7 +1,7 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 jackson = "3.3.0"
-elasticsearch-client = "9.5.7"
+elasticsearch-client = "9.6.0"
 kotlin-logging = "8.0.7"
 slf4j = "2.0.20"
 logback = "1.6.8"
