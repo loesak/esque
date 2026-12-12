@@ -11,7 +11,7 @@ abstract class AbstractElasticsearchIT {
 
   companion object {
     val ELASTICSEARCH: ElasticsearchContainer =
-        ElasticsearchContainer("docker.elastic.co/elasticsearch/elasticsearch:9.5.7")
+        ElasticsearchContainer("docker.elastic.co/elasticsearch/elasticsearch:9.6.0")
             .withEnv("xpack.security.enabled", "false")
             .withEnv("action.destructive_requires_name", "false")
             .withEnv("ES_JAVA_OPTS", "-Xms512m -Xmx512m")
