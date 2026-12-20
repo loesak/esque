@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.5.0"
-jackson = "3.3.0"
+jackson = "3.3.1"
 elasticsearch-client = "9.6.0"
 kotlin-logging = "8.0.7"
 slf4j = "2.0.20"
